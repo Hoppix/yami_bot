@@ -3,6 +3,7 @@ import time
 from datetime import UTC, datetime
 from importlib.metadata import version as package_version
 
+import aiohttp
 import discord
 from discord import app_commands
 from discord.ext import commands
@@ -40,6 +41,12 @@ class Yami(commands.Bot):
         self.started_date = datetime.now(UTC)
         self.started_time = time.monotonic()
         self.default_channel: discord.TextChannel | None = None
+
+    async def login(self, token: str) -> None:
+        # the home router drops many DNS queries, a single slow lookup (5-10s) misses
+        # Discord's 3s interaction window, so resolve discord.com once and keep it
+        self.http.connector = aiohttp.TCPConnector(limit=0, ttl_dns_cache=None)
+        await super().login(token)
 
     async def setup_hook(self) -> None:
         """runs once before connecting, unlike on_ready which fires again after reconnects"""
@@ -101,10 +108,14 @@ async def on_app_command_error(interaction: discord.Interaction, error: app_comm
     utility.write_log_file(f"Error in command /{command}: {error}")
 
     message = "Something went wrong :("
-    if interaction.response.is_done():
-        await interaction.followup.send(message, ephemeral=True)
-    else:
-        await interaction.response.send_message(message, ephemeral=True)
+    try:
+        if interaction.response.is_done():
+            await interaction.followup.send(message, ephemeral=True)
+        else:
+            await interaction.response.send_message(message, ephemeral=True)
+    except discord.NotFound:
+        # the interaction already expired, nobody to tell anymore
+        logger.warning("Could not report error for /%s, interaction expired", command)
 
 
 if __name__ == "__main__":
