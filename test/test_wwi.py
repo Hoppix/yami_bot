@@ -62,8 +62,14 @@ def test_wrong_guess_keeps_the_game_running() -> None:
     assert game.state == WwiState.GUESSING
 
 
-def test_correct_guess_ends_the_game() -> None:
+def test_correct_guess_keeps_the_game_running() -> None:
     game = create_guessing_game(sawano)
     assert game.guess(sawano.id)
+    assert game.state == WwiState.GUESSING
+
+
+def test_ended_game_takes_no_guesses() -> None:
+    game = create_guessing_game(sawano)
+    game.end()
     assert game.state == WwiState.ENDED
     assert not game.guess(sawano.id)

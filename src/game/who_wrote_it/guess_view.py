@@ -21,6 +21,8 @@ class GuessView(discord.ui.View):
         super().__init__(timeout=None)
         self.game = game
         self.on_end = on_end
+        self.guesser_ids: set[int] = set()
+        self.winners: list[discord.Member | discord.User] = []
         for member in game.config.members:
             self.add_item(GuessButton(member))
 
@@ -31,10 +33,25 @@ class GuessView(discord.ui.View):
         self.stop()
 
     async def handle_guess(self, interaction: discord.Interaction, member: discord.Member) -> None:
-        if not self.game.guess(member.id):
-            await interaction.response.send_message(f"Nope, it was not {member.display_name}", ephemeral=True)
+        player_ids = {player.id for player in self.game.config.members}
+        if interaction.user.id not in player_ids:
+            await interaction.response.send_message("You are not playing in this game!", ephemeral=True)
             return
 
+        if interaction.user.id in self.guesser_ids:
+            await interaction.response.send_message("You already had your guess!", ephemeral=True)
+            return
+        self.guesser_ids.add(interaction.user.id)
+
+        if self.game.guess(member.id):
+            self.winners.append(interaction.user)
+
+        if not player_ids <= self.guesser_ids:
+            await interaction.response.send_message(f"You guessed {member.display_name}", ephemeral=True)
+            return
+
+        # every player made their guess, reveal the answer
+        self.game.end()
         self.disable()
         self.on_end(self.game)
         await interaction.response.edit_message(view=self)
@@ -42,4 +59,4 @@ class GuessView(discord.ui.View):
         answer = self.game.answer
         channel = self.game.config.game_channel
         if answer is not None:
-            await Moderator.send_finish_game_message(interaction.user, answer, channel, channel)
+            await Moderator.send_result_message(self.winners, answer, channel, channel)

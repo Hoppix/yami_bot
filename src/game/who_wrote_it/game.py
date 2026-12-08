@@ -32,12 +32,14 @@ class Game:
             await Moderator.send_game_error_message(error_message, game_channel)
             raise GameError(error_message)
 
-        await Moderator.send_default_game_message("Loading game data ... (this might take a while)", game_channel)
-        self.state = WwiStateMachine.initialize(self.state)
-        self.messages = await self.data_provider.create_game_data()
-        await Moderator.send_default_game_message(
-            f"Created game data with : {len(self.messages)} messages", game_channel
+        loading = await Moderator.send_default_game_message(
+            "Loading game data ... (this might take a while)", game_channel
         )
+        self.state = WwiStateMachine.initialize(self.state)
+        try:
+            self.messages = await self.data_provider.create_game_data()
+        finally:
+            await loading.delete()
         return self
 
     async def start(self, view: discord.ui.View) -> None:
@@ -49,18 +51,17 @@ class Game:
 
         self.answer = random.choice(self.messages)
         self.state = WwiStateMachine.start(self.state)
-        self.question = await Moderator.send_default_game_message(
-            f"Who wrote this message?\n '{self.answer.content}'", self.config.game_channel, view
+        self.question = await Moderator.send_question_message(
+            self.answer.content, len(self.messages), self.config.game_channel, view
         )
 
     def guess(self, member_id: int) -> bool:
-        """returns True when the guess was correct, which ends the game"""
+        """returns True when the guess was correct"""
         if self.state != WwiState.GUESSING or self.answer is None:
             logger.warning("Illegal state: guessing while the game is in %s", self.state.name)
             return False
 
-        if member_id != self.answer.author.id:
-            return False
+        return member_id == self.answer.author.id
 
+    def end(self) -> None:
         self.state = WwiStateMachine.end(self.state)
-        return True
