@@ -54,6 +54,16 @@ jobs:
           ghcr.io/hoppix/yami_bot:${{ github.sha }}
         labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
 
+    - uses: docker/build-push-action@v7
+      with:
+        context: grafana
+        push: true
+        tags: |
+          ghcr.io/hoppix/yami_bot-grafana:prod
+          ghcr.io/hoppix/yami_bot-grafana:${{ steps.version.outputs.version }}
+          ghcr.io/hoppix/yami_bot-grafana:${{ github.sha }}
+        labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+
     - name: tag release
       run: |
         git tag "v${{ steps.version.outputs.version }}"

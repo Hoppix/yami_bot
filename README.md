@@ -51,6 +51,8 @@ The first correct guess wins. `/wwi abort` stops a running game.
 - 🔊 Announces when someone joins, leaves or switches a voice channel
 - 📜 Checks DnDBeyond every 12 hours and posts articles it hasn't posted yet
 - 🩺 Health endpoint on `:8080/actuator/health`, `503` when the bot lost its Discord connection
+- 📊 Records commands, errors, voice, presence and member events plus a status sample per minute in SQLite
+  (`/tmp/yami/db/yami.db`), shown by the Grafana dashboard on `:3001` (`grafana/`)
 
 ## 🛠️ Development
 
@@ -70,7 +72,8 @@ The token goes into a gitignored `.env` in the repo root:
 DISCORDTOKEN=your discord bot token
 ```
 
-In the Discord developer portal, enable the **Message Content** intent (WhoWroteIt reads old messages) and invite the
+In the Discord developer portal, enable the **Message Content** (WhoWroteIt reads old messages), **Server Members**
+and **Presence** intents (dashboard events), and invite the
 bot with the `bot` and `applications.commands` scopes. The commands are synced to `default_guild_id` on startup.
 Use a separate test bot for local development.
 
@@ -81,7 +84,10 @@ Work happens on `dev`. A PR into `main` (protected, needs green CI) deploys:
 1. `publish.yml` builds the arm64 image, bumps the patch version from the last `vX.Y.*` tag and pushes it to
    `ghcr.io/hoppix/yami_bot` as `:prod`, `:<version>` and `:<commit>`
 2. The Raspberry Pi pulls `:prod` every 5 minutes and restarts Yami, see `deploy/docker-compose.yml`.
-   The prod token lives next to it in `config/.env`
+   The prod token lives next to it in `config/.env`, the Grafana admin password in `config/grafana_admin_password`
+3. The same run publishes the dashboard image `ghcr.io/hoppix/yami_bot-grafana`, served on `http://yami:3001`
+
+The dashboard is code: edit `grafana/dashboards/yami.json`, the tests run every panel query against a seeded database.
 
 Major and minor versions are bumped by hand with `uv version --bump minor` (or `major`).
 

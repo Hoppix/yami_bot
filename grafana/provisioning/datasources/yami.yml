@@ -1,0 +1,13 @@
+apiVersion: 1
+
+datasources:
+  - name: yami
+    uid: yami
+    type: frser-sqlite-datasource
+    isDefault: true
+    editable: false
+    jsonData:
+      # the yami db volume, yami writes in WAL mode
+      path: /data/yami.db
+      # read only, and wait instead of failing while the bot holds a lock
+      pathOptions: _pragma=query_only(1)&_pragma=busy_timeout(5000)
