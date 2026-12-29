@@ -1,4 +1,5 @@
 import json
+import sqlite3
 import time
 from pathlib import Path
 
@@ -6,6 +7,7 @@ import pytest
 
 from storage import database
 from storage.logfile_import import parse_line
+from utility import machine
 
 DASHBOARD = json.loads((Path(__file__).parent.parent / "grafana" / "dashboards" / "yami.json").read_text())
 PANELS = [panel for panel in DASHBOARD["panels"] if panel["type"] != "row"]
@@ -48,7 +50,9 @@ def connection():
     database.record_event("voice_switch", user="hoppix", channel="afk", detail="general")
     database.record_event("presence_online", user="hoppix")
     database.record_event("member_join", user="newbie", detail="server")
-    database.record_status(42.0, 3, 120)
+    database.record_status(
+        42.0, 3, 120, {"cpu_temp_c": 51.2, "load_1m": 0.3, "memory_used_percent": 55.0, "disk_used_percent": 11.0}
+    )
     return connection
 
 
@@ -59,3 +63,17 @@ def test_dashboard_queries_run(connection, panel) -> None:
     query = panel["targets"][0]["queryText"]
     query = query.replace("$__from", str(now_ms - 86400_000)).replace("$__to", str(now_ms + 60_000))
     assert connection.execute(query).fetchall()
+
+
+def test_adds_machine_columns_to_an_old_status_table() -> None:
+    connection = sqlite3.connect(":memory:")
+    connection.execute("CREATE TABLE status (ts INTEGER NOT NULL, latency_ms REAL, guilds INTEGER, users INTEGER)")
+    database.add_missing_columns(connection)
+    columns = {row[1] for row in connection.execute("PRAGMA table_info(status)")}
+    assert set(database.MACHINE_COLUMNS) <= columns
+
+
+def test_reads_machine_stats() -> None:
+    stats = machine.read_machine_stats()
+    assert stats["load_1m"] is not None and stats["load_1m"] >= 0
+    assert 0 < stats["memory_used_percent"] < 100
