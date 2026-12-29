@@ -8,7 +8,7 @@
   "timezone": "browser",
   "editable": false,
   "schemaVersion": 41,
-  "version": 1,
+  "version": 2,
   "refresh": "1m",
   "time": {
     "from": "now-30d",
@@ -799,6 +799,402 @@
           "queryType": "table",
           "queryText": "SELECT datetime(ts, 'unixepoch') AS time_utc, kind, user, detail AS server FROM events WHERE kind IN ('presence_online', 'presence_offline', 'member_join', 'member_leave') AND ts >= $__from / 1000 AND ts <= $__to / 1000 ORDER BY ts DESC LIMIT 100",
           "rawQueryText": "SELECT datetime(ts, 'unixepoch') AS time_utc, kind, user, detail AS server FROM events WHERE kind IN ('presence_online', 'presence_offline', 'member_join', 'member_leave') AND ts >= $__from / 1000 AND ts <= $__to / 1000 ORDER BY ts DESC LIMIT 100"
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "type": "row",
+      "title": "Machine",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 63
+      },
+      "panels": []
+    },
+    {
+      "id": 23,
+      "type": "stat",
+      "title": "CPU temperature",
+      "description": "Raspberry Pi SoC, throttles at 80 °C.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "yami"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 0,
+        "y": 64
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "decimals": 1,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 65
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "yami"
+          },
+          "queryType": "table",
+          "queryText": "SELECT cpu_temp_c FROM status WHERE cpu_temp_c IS NOT NULL ORDER BY ts DESC LIMIT 1",
+          "rawQueryText": "SELECT cpu_temp_c FROM status WHERE cpu_temp_c IS NOT NULL ORDER BY ts DESC LIMIT 1"
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "type": "stat",
+      "title": "Load (1 min)",
+      "description": "The Pi 3B has 4 cores.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "yami"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 6,
+        "y": 64
+      },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 2,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 3
+              },
+              {
+                "color": "red",
+                "value": 4
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "yami"
+          },
+          "queryType": "table",
+          "queryText": "SELECT load_1m FROM status WHERE load_1m IS NOT NULL ORDER BY ts DESC LIMIT 1",
+          "rawQueryText": "SELECT load_1m FROM status WHERE load_1m IS NOT NULL ORDER BY ts DESC LIMIT 1"
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "type": "stat",
+      "title": "Memory used",
+      "description": "Of the whole Pi, not only Yami.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "yami"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 12,
+        "y": 64
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 0,
+          "min": 0,
+          "max": 100,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 80
+              },
+              {
+                "color": "red",
+                "value": 90
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "yami"
+          },
+          "queryType": "table",
+          "queryText": "SELECT memory_used_percent FROM status WHERE memory_used_percent IS NOT NULL ORDER BY ts DESC LIMIT 1",
+          "rawQueryText": "SELECT memory_used_percent FROM status WHERE memory_used_percent IS NOT NULL ORDER BY ts DESC LIMIT 1"
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "type": "stat",
+      "title": "Disk used",
+      "description": "Root filesystem of the Pi.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "yami"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 18,
+        "y": 64
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 0,
+          "min": 0,
+          "max": 100,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 80
+              },
+              {
+                "color": "red",
+                "value": 90
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "yami"
+          },
+          "queryType": "table",
+          "queryText": "SELECT disk_used_percent FROM status WHERE disk_used_percent IS NOT NULL ORDER BY ts DESC LIMIT 1",
+          "rawQueryText": "SELECT disk_used_percent FROM status WHERE disk_used_percent IS NOT NULL ORDER BY ts DESC LIMIT 1"
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "type": "timeseries",
+      "title": "CPU temperature and load",
+      "description": "",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "yami"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 68
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "spanNulls": 180000
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "cpu_temp_c"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "celsius"
+              },
+              {
+                "id": "displayName",
+                "value": "CPU temperature"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "load_1m"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Load (1 min)"
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "yami"
+          },
+          "queryType": "table",
+          "queryText": "SELECT ts AS time, cpu_temp_c, load_1m FROM status WHERE cpu_temp_c IS NOT NULL AND ts >= $__from / 1000 AND ts <= $__to / 1000 ORDER BY ts",
+          "rawQueryText": "SELECT ts AS time, cpu_temp_c, load_1m FROM status WHERE cpu_temp_c IS NOT NULL AND ts >= $__from / 1000 AND ts <= $__to / 1000 ORDER BY ts",
+          "timeColumns": [
+            "time"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "type": "timeseries",
+      "title": "Memory and disk used",
+      "description": "",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "yami"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 68
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "custom": {
+            "spanNulls": 180000
+          }
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "yami"
+          },
+          "queryType": "table",
+          "queryText": "SELECT ts AS time, memory_used_percent AS memory, disk_used_percent AS disk FROM status WHERE memory_used_percent IS NOT NULL AND ts >= $__from / 1000 AND ts <= $__to / 1000 ORDER BY ts",
+          "rawQueryText": "SELECT ts AS time, memory_used_percent AS memory, disk_used_percent AS disk FROM status WHERE memory_used_percent IS NOT NULL AND ts >= $__from / 1000 AND ts <= $__to / 1000 ORDER BY ts",
+          "timeColumns": [
+            "time"
+          ]
         }
       ]
     }

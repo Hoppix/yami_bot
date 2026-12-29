@@ -19,7 +19,7 @@ from config import CONFIG
 from event_handler import voice_handler
 from healthcheck import server
 from storage import database
-from utility import utility
+from utility import machine, utility
 
 utility.configure_logging()
 logger = logging.getLogger("yami")
@@ -96,7 +96,7 @@ class Yami(commands.Bot):
         if not self.is_ready():
             return
         latency_ms = self.latency * 1000 if math.isfinite(self.latency) else None
-        database.record_status(latency_ms, len(self.guilds), len(self.users))
+        database.record_status(latency_ms, len(self.guilds), len(self.users), machine.read_machine_stats())
 
     async def on_presence_update(self, before: discord.Member, after: discord.Member) -> None:
         # fires once per shared guild, only count the default one
