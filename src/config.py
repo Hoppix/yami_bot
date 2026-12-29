@@ -11,7 +11,8 @@ class Config:
     play_message = "Type: /help"
     start_message = "Yami: fully vibed!"
     custom_commands_path = "/tmp/yami/commands/custom.json"
-    log_file_path = "/tmp/yami/logs/log.txt"
+    database_path = "/tmp/yami/db/yami.db"
+    status_interval_seconds = 60
     healthcheck_port = 8080
     healthcheck_path = "/actuator/health"
 

@@ -5,7 +5,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
-from utility import utility
+from storage import database
 
 if TYPE_CHECKING:
     from bot import Yami
@@ -55,7 +55,7 @@ class General(commands.Cog):
             await member.add_roles(role, reason="automated role")
         except discord.HTTPException:
             logger.exception("Error occurred when adding a role")
-            utility.write_log_file(f"Error occurred when adding role {role.name}")
+            database.record_event("error", user=member.name, detail=f"Error occurred when adding role {role.name}")
             await interaction.response.send_message(f"I am not allowed to give out {role.name}", ephemeral=True)
             return
         await interaction.response.send_message(f"{member.display_name} now has role {role.name}")

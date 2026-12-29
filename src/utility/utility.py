@@ -5,12 +5,9 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from config import CONFIG
-
 RESOURCES_PATH = Path(__file__).resolve().parents[2] / "resources"
 
 logger = logging.getLogger(__name__)
-event_logger = logging.getLogger("yami.events")
 
 
 def load_resource(name: str) -> Any:
@@ -20,32 +17,17 @@ def load_resource(name: str) -> Any:
 
 
 def configure_logging() -> None:
-    """
-    console logging for everything,
-    plus the persisted event log (voice/presence/commands) in the configured logfile
-    """
+    """console logging for everything, events for the dashboard go into the database"""
     logging.basicConfig(
         stream=sys.stdout,
         level=logging.INFO,
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
     )
-    logfile = Path(CONFIG.log_file_path)
-    logfile.parent.mkdir(parents=True, exist_ok=True)
-    file_handler = logging.FileHandler(logfile, encoding="utf8")
-    file_handler.setFormatter(logging.Formatter("%(asctime)s: %(message)s"))
-    event_logger.addHandler(file_handler)
 
 
 def parse_date_string() -> str:
     """returns a date string in UTC"""
     return datetime.now(UTC).strftime("%a, %d %b %Y %H:%M:%S GMT")
-
-
-def write_log_file(message: str) -> None:
-    """writes into the configured logfile for debugging purposes"""
-    if not message:
-        return
-    event_logger.info(message)
 
 
 def _check_directory(file_path: str) -> None:

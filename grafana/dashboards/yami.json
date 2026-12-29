@@ -1,0 +1,806 @@
+{
+  "uid": "yami",
+  "title": "Yami",
+  "description": "Status and activity of the Yami Discord bot.",
+  "tags": [
+    "yami"
+  ],
+  "timezone": "browser",
+  "editable": false,
+  "schemaVersion": 41,
+  "version": 1,
+  "refresh": "1m",
+  "time": {
+    "from": "now-30d",
+    "to": "now"
+  },
+  "templating": {
+    "list": []
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "row",
+      "title": "Status",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "panels": []
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Status",
+      "description": "Online while the bot writes a status sample every minute.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "yami"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 0,
+        "y": 1
+      },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Offline",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "Online",
+                  "color": "green"
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "yami"
+          },
+          "queryType": "table",
+          "queryText": "SELECT CASE WHEN MAX(ts) >= strftime('%s', 'now') - 180 THEN 1 ELSE 0 END AS online FROM status",
+          "rawQueryText": "SELECT CASE WHEN MAX(ts) >= strftime('%s', 'now') - 180 THEN 1 ELSE 0 END AS online FROM status"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Uptime",
+      "description": "Time since the last start of the bot.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "yami"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 4,
+        "y": 1
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "yami"
+          },
+          "queryType": "table",
+          "queryText": "SELECT strftime('%s', 'now') - MAX(ts) AS uptime FROM events WHERE kind = 'startup'",
+          "rawQueryText": "SELECT strftime('%s', 'now') - MAX(ts) AS uptime FROM events WHERE kind = 'startup'"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Version",
+      "description": "",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "yami"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 8,
+        "y": 1
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "yami"
+          },
+          "queryType": "table",
+          "queryText": "SELECT detail AS version FROM events WHERE kind = 'startup' ORDER BY ts DESC LIMIT 1",
+          "rawQueryText": "SELECT detail AS version FROM events WHERE kind = 'startup' ORDER BY ts DESC LIMIT 1"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Restarts",
+      "description": "Starts of the bot in the selected time range.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "yami"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 12,
+        "y": 1
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "yami"
+          },
+          "queryType": "table",
+          "queryText": "SELECT COUNT(*) AS restarts FROM events WHERE kind = 'startup' AND ts >= $__from / 1000 AND ts <= $__to / 1000",
+          "rawQueryText": "SELECT COUNT(*) AS restarts FROM events WHERE kind = 'startup' AND ts >= $__from / 1000 AND ts <= $__to / 1000"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Guilds",
+      "description": "",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "yami"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 16,
+        "y": 1
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "yami"
+          },
+          "queryType": "table",
+          "queryText": "SELECT guilds FROM status ORDER BY ts DESC LIMIT 1",
+          "rawQueryText": "SELECT guilds FROM status ORDER BY ts DESC LIMIT 1"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "stat",
+      "title": "Users",
+      "description": "Users the bot can see in all guilds.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "yami"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 20,
+        "y": 1
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "yami"
+          },
+          "queryType": "table",
+          "queryText": "SELECT users FROM status ORDER BY ts DESC LIMIT 1",
+          "rawQueryText": "SELECT users FROM status ORDER BY ts DESC LIMIT 1"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Discord latency",
+      "description": "Websocket heartbeat latency. Gaps mean the bot was offline.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "yami"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "custom": {
+            "spanNulls": 180000
+          }
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "yami"
+          },
+          "queryType": "table",
+          "queryText": "SELECT ts AS time, latency_ms FROM status WHERE ts >= $__from / 1000 AND ts <= $__to / 1000 ORDER BY ts",
+          "rawQueryText": "SELECT ts AS time, latency_ms FROM status WHERE ts >= $__from / 1000 AND ts <= $__to / 1000 ORDER BY ts",
+          "timeColumns": [
+            "time"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "type": "row",
+      "title": "Commands",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 13
+      },
+      "panels": []
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Commands per day",
+      "description": "",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "yami"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 14
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 80
+          }
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "yami"
+          },
+          "queryType": "table",
+          "queryText": "SELECT (ts / 86400) * 86400 AS time, COUNT(*) AS commands FROM events WHERE kind = 'command' AND ts >= $__from / 1000 AND ts <= $__to / 1000 GROUP BY time ORDER BY time",
+          "rawQueryText": "SELECT (ts / 86400) * 86400 AS time, COUNT(*) AS commands FROM events WHERE kind = 'command' AND ts >= $__from / 1000 AND ts <= $__to / 1000 GROUP BY time ORDER BY time",
+          "timeColumns": [
+            "time"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "type": "barchart",
+      "title": "Top commands",
+      "description": "",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "yami"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 14
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "xField": null,
+        "showValue": "auto",
+        "legend": {
+          "showLegend": false
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "yami"
+          },
+          "queryType": "table",
+          "queryText": "SELECT detail AS command, COUNT(*) AS uses FROM events WHERE kind = 'command' AND ts >= $__from / 1000 AND ts <= $__to / 1000 GROUP BY detail ORDER BY uses DESC LIMIT 15",
+          "rawQueryText": "SELECT detail AS command, COUNT(*) AS uses FROM events WHERE kind = 'command' AND ts >= $__from / 1000 AND ts <= $__to / 1000 GROUP BY detail ORDER BY uses DESC LIMIT 15"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "type": "row",
+      "title": "Errors",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 23
+      },
+      "panels": []
+    },
+    {
+      "id": 13,
+      "type": "timeseries",
+      "title": "Errors per day",
+      "description": "",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "yami"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 0,
+        "y": 24
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 80
+          },
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "red"
+          }
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "yami"
+          },
+          "queryType": "table",
+          "queryText": "SELECT (ts / 86400) * 86400 AS time, COUNT(*) AS errors FROM events WHERE kind = 'error' AND ts >= $__from / 1000 AND ts <= $__to / 1000 GROUP BY time ORDER BY time",
+          "rawQueryText": "SELECT (ts / 86400) * 86400 AS time, COUNT(*) AS errors FROM events WHERE kind = 'error' AND ts >= $__from / 1000 AND ts <= $__to / 1000 GROUP BY time ORDER BY time",
+          "timeColumns": [
+            "time"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "type": "table",
+      "title": "Latest errors",
+      "description": "",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "yami"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 16,
+        "x": 8,
+        "y": 24
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "yami"
+          },
+          "queryType": "table",
+          "queryText": "SELECT datetime(ts, 'unixepoch') AS time_utc, user, detail AS error FROM events WHERE kind = 'error' AND ts >= $__from / 1000 AND ts <= $__to / 1000 ORDER BY ts DESC LIMIT 50",
+          "rawQueryText": "SELECT datetime(ts, 'unixepoch') AS time_utc, user, detail AS error FROM events WHERE kind = 'error' AND ts >= $__from / 1000 AND ts <= $__to / 1000 ORDER BY ts DESC LIMIT 50"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "type": "row",
+      "title": "Voice",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 33
+      },
+      "panels": []
+    },
+    {
+      "id": 16,
+      "type": "timeseries",
+      "title": "Voice events per day",
+      "description": "",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "yami"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 34
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "lineWidth": 1
+          },
+          "displayName": "${__field.labels.kind}"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "yami"
+          },
+          "queryType": "table",
+          "queryText": "SELECT (ts / 86400) * 86400 AS time, kind, COUNT(*) AS events FROM events WHERE kind IN ('voice_join', 'voice_leave', 'voice_switch') AND ts >= $__from / 1000 AND ts <= $__to / 1000 GROUP BY time, kind ORDER BY time",
+          "rawQueryText": "SELECT (ts / 86400) * 86400 AS time, kind, COUNT(*) AS events FROM events WHERE kind IN ('voice_join', 'voice_leave', 'voice_switch') AND ts >= $__from / 1000 AND ts <= $__to / 1000 GROUP BY time, kind ORDER BY time",
+          "timeColumns": [
+            "time"
+          ]
+        }
+      ],
+      "transformations": [
+        {
+          "id": "partitionByValues",
+          "options": {
+            "fields": [
+              "kind"
+            ],
+            "keepFields": false,
+            "naming": {
+              "asLabels": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "type": "barchart",
+      "title": "Most used voice channels",
+      "description": "Joins and switches into a channel.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "yami"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 0,
+        "y": 43
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "xField": null,
+        "showValue": "auto",
+        "legend": {
+          "showLegend": false
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "yami"
+          },
+          "queryType": "table",
+          "queryText": "SELECT channel, COUNT(*) AS joins FROM events WHERE kind IN ('voice_join', 'voice_switch') AND ts >= $__from / 1000 AND ts <= $__to / 1000 GROUP BY channel ORDER BY joins DESC LIMIT 15",
+          "rawQueryText": "SELECT channel, COUNT(*) AS joins FROM events WHERE kind IN ('voice_join', 'voice_switch') AND ts >= $__from / 1000 AND ts <= $__to / 1000 GROUP BY channel ORDER BY joins DESC LIMIT 15"
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "type": "barchart",
+      "title": "Most active voice users",
+      "description": "",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "yami"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 12,
+        "y": 43
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "xField": null,
+        "showValue": "auto",
+        "legend": {
+          "showLegend": false
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "yami"
+          },
+          "queryType": "table",
+          "queryText": "SELECT user, COUNT(*) AS joins FROM events WHERE kind = 'voice_join' AND ts >= $__from / 1000 AND ts <= $__to / 1000 GROUP BY user ORDER BY joins DESC LIMIT 15",
+          "rawQueryText": "SELECT user, COUNT(*) AS joins FROM events WHERE kind = 'voice_join' AND ts >= $__from / 1000 AND ts <= $__to / 1000 GROUP BY user ORDER BY joins DESC LIMIT 15"
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "type": "row",
+      "title": "Members",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 53
+      },
+      "panels": []
+    },
+    {
+      "id": 20,
+      "type": "timeseries",
+      "title": "Online / offline per day",
+      "description": "Members of the default server going online or offline.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "yami"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 54
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "lineWidth": 1
+          },
+          "displayName": "${__field.labels.kind}"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "yami"
+          },
+          "queryType": "table",
+          "queryText": "SELECT (ts / 86400) * 86400 AS time, kind, COUNT(*) AS events FROM events WHERE kind IN ('presence_online', 'presence_offline') AND ts >= $__from / 1000 AND ts <= $__to / 1000 GROUP BY time, kind ORDER BY time",
+          "rawQueryText": "SELECT (ts / 86400) * 86400 AS time, kind, COUNT(*) AS events FROM events WHERE kind IN ('presence_online', 'presence_offline') AND ts >= $__from / 1000 AND ts <= $__to / 1000 GROUP BY time, kind ORDER BY time",
+          "timeColumns": [
+            "time"
+          ]
+        }
+      ],
+      "transformations": [
+        {
+          "id": "partitionByValues",
+          "options": {
+            "fields": [
+              "kind"
+            ],
+            "keepFields": false,
+            "naming": {
+              "asLabels": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "type": "table",
+      "title": "Latest member events",
+      "description": "",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "yami"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 54
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "yami"
+          },
+          "queryType": "table",
+          "queryText": "SELECT datetime(ts, 'unixepoch') AS time_utc, kind, user, detail AS server FROM events WHERE kind IN ('presence_online', 'presence_offline', 'member_join', 'member_leave') AND ts >= $__from / 1000 AND ts <= $__to / 1000 ORDER BY ts DESC LIMIT 100",
+          "rawQueryText": "SELECT datetime(ts, 'unixepoch') AS time_utc, kind, user, detail AS server FROM events WHERE kind IN ('presence_online', 'presence_offline', 'member_join', 'member_leave') AND ts >= $__from / 1000 AND ts <= $__to / 1000 ORDER BY ts DESC LIMIT 100"
+        }
+      ]
+    }
+  ]
+}

@@ -1,8 +1,9 @@
 # Prod deployment on the Pi, lives in /opt/yami.
-# Token: config/.env with DISCORDTOKEN=..., chmod 600
+# Secrets: config/.env with DISCORDTOKEN=..., config/grafana_admin_password, both chmod 600
 # Auto-update via crontab of hoppix:
 #   */5 * * * * flock -n /tmp/yami-deploy.lock sh -c 'cd /opt/yami && docker compose pull -q && docker compose up -d && docker image prune -f' 2>&1 | logger -t yami-deploy
 # Deploy output: journalctl -t yami-deploy
+# Dashboard: http://yami:3001, LAN only: never forward 3001 on the router.
 services:
   yami:
     image: ghcr.io/hoppix/yami_bot:prod
@@ -11,6 +12,7 @@ services:
     volumes:
       - ./data/commands:/tmp/yami/commands
       - ./data/logs:/tmp/yami/logs
+      - ./data/db:/tmp/yami/db
     healthcheck:
       test: ["CMD", "curl", "-fs", "http://localhost:8080/actuator/health"]
       interval: 1m
@@ -20,3 +22,30 @@ services:
       options:
         max-size: 10m
         max-file: "3"
+
+  grafana:
+    image: ghcr.io/hoppix/yami_bot-grafana:prod
+    restart: unless-stopped
+    # root, so sqlite can open the WAL files that the yami container (root) creates
+    user: "0"
+    environment:
+      TZ: Europe/Berlin
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/grafana_admin_password
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana-dashboards/yami.json
+    ports:
+      - "3001:3000"
+    volumes:
+      - ./data/db:/data
+      - ./config/grafana_admin_password:/run/secrets/grafana_admin_password:ro
+      - grafana-data:/var/lib/grafana
+    logging:
+      options:
+        max-size: 10m
+        max-file: "3"
+
+volumes:
+  grafana-data:
